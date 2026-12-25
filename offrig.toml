@@ -1,0 +1,24 @@
+# offrig Environment for offloaded verify, test, and cross-compile runs.
+# Personal Rig selection and local overrides belong in gitignored offrig.local.toml.
+
+[env]
+# Matches devEngines.packageManager in package.json and .github/workflows/verify.yml.
+setup = "mise use -g bun@1.4.2 && mise reshim"
+
+[deps]
+lockfiles = ["bun.lock"]
+# Matches .github/workflows/verify.yml: skips root `prepare` (husky and the full
+# Effect-TS/effect clone in scripts/sync-reference-repos.sh) while still applying
+# the effect-tsgo TypeScript/Oxlint patch needed for `bun run verify`.
+command = "CI=1 bun install --frozen-lockfile --ignore-scripts && bunx effect-tsgo patch --typescript --oxlint"
+
+[sync]
+remote_only = ["dist", ".bun"]
+
+[resources]
+cpu = 4
+memory_mib = 8192
+disk_mib = 10240
+
+[run.env]
+CI = "1"
